@@ -1,51 +1,61 @@
-# Validation de Mimir
+# Mimir validation
 
-## Automatisé (`make check`)
+## Automated checks (`make check`)
 
-- **Backend (pytest, 12 tests)** : santé avec/sans clé, contrats session/recherche,
-  `session_update` de transcription, validation (requête vide, voix inconnue),
-  origine refusée, limite locale 429, mapping 401/429/500/timeout, extraction et
-  déduplication des citations, jeton absent.
-- **Frontend (vitest, 26 tests)** : session Realtime simulée (faux pair WebRTC et
-  faux canal) — offre SDP, micro refusé puis réautorisé, coupure micro + vidage du
-  tampon, interruption (`response.cancel` + `output_audio_buffer.clear`), erreurs
-  bénignes ignorées, transcriptions diffusées, latence, `search_web` dédupliqué
-  avec une seule réponse, `capture_screen` (image avant sortie d'outil), capture
-  sans partage, Réunion texte → audio via `session.update`, fermeture et résultats
-  tardifs ignorés, connexion perdue. Interface : absence de libellé démo/fournisseur,
-  clé manquante, micro, texte pendant la connexion (une seule session), messages
-  diffusés, sources cliquables, partage annulé/arrêté, deux analyses successives,
-  mode Réunion, reconnexion, latence médiane/max, titre effacé au tour suivant.
-- **Build** : `tsc -b` puis `vite build`.
+The command runs backend tests, frontend tests, and the production build.
 
-## Vérifié en réel (Chrome headless + clé, 23/11/2026)
+- **Backend (pytest, 13 tests):** health with and without a key, session and
+  search contracts, transcript updates, input validation, origin checks, local
+  rate limiting, upstream error mapping, citation extraction/deduplication, and
+  missing-token handling.
+- **Frontend (Vitest, 28 tests):** mocked WebRTC session setup, microphone
+  permission failures, mute and interruption behavior, streaming transcripts,
+  search and cited links, on-demand screen capture, Meeting mode audio controls,
+  stale responses, connection loss, UI state, and avatar presence on launch.
+- **Production build:** TypeScript project build followed by Vite bundling.
 
-- Modèles `gpt-realtime-2.1`, `gpt-6.2-astra`, `gpt-4o-transcribe` et voix
-  cedar/marin acceptés par l'API.
-- Session WebRTC établie en ~4,2 s (micro factice), question texte → `search_web`
-  → source nodejs.org cliquable → réponse vocale, titre écrit en direct, puis
-  Raccrocher : retour à l'état de veille, aucune erreur console.
-- Mode Réunion : partage, Analyser deux fois → deux réponses texte distinctes,
-  aucun élément audio joué. (En headless, Chrome capture un écran factice, pas
-  l'onglet choisi : la lecture réelle d'une slide reste à valider sur le Mac.)
+Run the complete check with:
 
-## Recette manuelle macOS + Chrome
+```bash
+make check
+```
 
-1. Sans clé : « Clé manquante » et Démarrer désactivé. Avec clé : plein écran
-   puis Échap (le bouton reflète l'état réel).
-2. Avec une clé, tester cinq demandes vocales françaises. Pour chacune, mesurer
-   fin de parole → début audio, puis noter médiane et maximum.
-3. Parler pendant une réponse : elle doit s'interrompre et ne pas se dupliquer.
-   Couper/réactiver le micro sans fermer la session, puis terminer et confirmer
-   que Chrome n'affiche plus d'utilisation micro.
-4. Refuser le micro : une erreur actionnable apparaît et le texte reste utilisable.
-5. Demander une source récente : les liens doivent venir des annotations OpenAI,
-   être ouvrables, puis tester hors réseau et une limite 429.
-6. Annuler le sélecteur d'écran ; partager ensuite une fenêtre, analyser deux
-   frames différentes, arrêter via Chrome et confirmer que l'analyse est bloquée.
-7. Dans Meet avec un second compte partageant deux slides : épingler la slide,
-   partager l'onglet Meet, analyser chaque slide. En mode Réunion, aucun audio ne
-   doit sortir par défaut ; tester ensuite Audio privé au casque et Interrompre.
+Tests use mocks and do not require an API key, microphone, or screen capture.
 
-Ces points exigent respectivement un Mac, les permissions Chrome, du matériel
-micro/sortie, une clé OpenAI avec quotas et, pour Meet, un second participant.
+## Live API verification
+
+The following was previously checked using headless Chrome and an OpenAI API
+key (November 23, 2026):
+
+- The configured Realtime, Responses, and transcription models and Cedar/Marin
+  voices were accepted by the API.
+- A WebRTC session connected with a fake microphone; a text question triggered
+  `search_web`, displayed a clickable `nodejs.org` citation, and received a
+  spoken response.
+- Meeting mode returned two separate text replies without playing audio.
+
+Headless Chrome uses a synthetic screen, so selecting and analyzing an actual
+shared slide still requires a manual browser check.
+
+## Manual checks: macOS, Chrome, microphone, and API key
+
+1. With no key, confirm that the interface reports the missing key and disables
+   voice-session startup. With a key, check full-screen mode and exit with Esc.
+2. Ask five questions in French. For each one, measure the time from the end of
+   speech to the beginning of the reply; record the median and maximum.
+3. Speak while Mimir is replying. Confirm that it interrupts and does not
+   duplicate the response. Mute/unmute, then end the session and check that the
+   browser releases the microphone.
+4. Deny microphone access. Confirm that an actionable error appears and text
+   input remains usable.
+5. Ask for a recent source. Open the citations, then check behavior offline and
+   when the API returns a rate limit.
+6. Cancel the screen picker, then share a window and analyze two different
+   frames. Stop sharing in the browser and confirm that analysis is disabled.
+7. In Meet, share two slides from another account. Analyze each slide. Confirm
+   that Meeting mode produces no audio by default; then try **Private audio**
+   with headphones and test **Interrupt**.
+
+These manual checks require the relevant browser/system permissions, microphone
+and audio hardware, an OpenAI API key with quota, and a second Meet participant
+for the meeting scenario.

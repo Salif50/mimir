@@ -1,12 +1,12 @@
-# Signaler une vulnérabilité
+# Reporting a vulnerability
 
-N'ouvrez pas d'issue publique pour une vulnérabilité qui pourrait exposer une
-clé API, des données de réunion ou un accès à la machine.
+Do not open a public issue for a vulnerability that could expose an API key,
+meeting data, or access to a user's machine.
 
-Contactez les mainteneurs en privé via la fonction de signalement de
-vulnérabilité de GitHub (onglet **Security** → **Report a vulnerability**) si
-elle est activée pour le dépôt. Décrivez l'impact, les étapes de reproduction et
-une correction possible. N'incluez aucune clé ou donnée personnelle dans le
-rapport.
+If GitHub private vulnerability reporting is enabled, report the issue through
+the repository's **Security** tab using **Report a vulnerability**. Include the
+impact, reproduction steps, and a possible fix. Do not include API keys or
+personal data in the report.
 
-En attendant une réponse privée, évitez de publier les détails techniques.
+Please avoid publishing technical details until the maintainers have had a
+chance to respond privately.

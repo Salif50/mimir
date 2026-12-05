@@ -1,117 +1,127 @@
 # Mimir
 
-Copilote vocal français local : conversation vocale interruptible
-avec une voix naturelle, recherche Web avec sources cliquables, analyse
-d'une fenêtre ou d'une slide Google Meet, et retour privé en texte en réunion.
+A local, French-speaking voice copilot with interruptible conversations, cited
+web search, on-demand screen analysis, and private text replies for meetings.
+The user interface and voice interaction are currently in French.
 
-## Lancer Mimir (macOS ou Linux)
+## Features
 
-### Prérequis
+- Natural, interruptible voice conversations over WebRTC.
+- Web search with clickable source citations.
+- On-demand analysis of a browser tab, window, or screen.
+- Private text replies for Google Meet, with optional headphone audio.
+- An animated avatar and audio-reactive scene.
+- Local-first server: the app listens on `127.0.0.1` by default.
 
-- macOS ou Linux (Windows via WSL2)
-- **Google Chrome** ou Chromium récent
-- **Node.js 20.19+** et npm : `node --version`
-- **Python 3.11+** : `python3 --version`
-- une **clé API OpenAI** avec accès Realtime et Responses
+## Requirements
 
-### Installation
+- macOS or Linux (Windows users can use WSL2).
+- Recent Google Chrome or Chromium.
+- Node.js 20.19+ and npm.
+- Python 3.11+.
+- An OpenAI API key with access to the Realtime and Responses APIs.
+
+## Quick start
 
 ```bash
 git clone https://github.com/Salif50/mimir.git
 cd mimir
 make setup
-```
-
-`make setup` crée l'environnement Python, installe les dépendances verrouillées
-du frontend avec `npm ci`, puis construit l'interface.
-
-### Configurer la clé API
-
-```bash
 cp .env.example .env
-# Modifiez .env avec votre éditeur de texte et ajoutez votre clé API.
 ```
 
-Renseignez `OPENAI_API_KEY` sans guillemets. `.env` est ignoré par Git et ne
-doit jamais être publié. La clé est utilisée exclusivement par le serveur local.
-Sans clé, l'interface s'affiche mais les fonctions IA restent indisponibles.
+Add your key to `.env`:
 
-### Démarrer et arrêter
+```dotenv
+OPENAI_API_KEY=your_api_key_here
+```
+
+Never commit or share `.env`. It is excluded by `.gitignore`; the key stays on
+the local backend and is not included in the frontend bundle.
+
+Start Mimir:
 
 ```bash
 make run
 ```
 
-Ouvrez ensuite <http://127.0.0.1:8765> dans Chrome ou Chromium. Le serveur
-reste en premier plan ; `Ctrl+C` l'arrête. Le service écoute uniquement sur
-votre machine.
-
-Pour choisir un autre port :
+Open <http://127.0.0.1:8765> in Chrome or Chromium. The server runs in the
+foreground; press `Ctrl+C` to stop it. To use a different port:
 
 ```bash
 MIMIR_PORT=8877 make run
 ```
 
-### Développement
+Without an API key, the interface loads but AI features are unavailable.
 
-```bash
-make backend     # API sur http://127.0.0.1:8765
-make frontend    # Vite sur http://127.0.0.1:5173 (second terminal)
-make check       # tests backend + frontend, puis build
-make clean       # supprimer les fichiers générés et dépendances locales
-```
+## Using Mimir
 
-Sur macOS, les scripts facultatifs `scripts/setup_macos.sh` et
-`scripts/start_mimir.command` installent et lancent Mimir en ouvrant Chrome.
-Les commandes `mimir-start` et `mimir-stop` peuvent aussi être installées avec
-`scripts/install_commands.sh`.
-
-## Utilisation
-
-| Commande | Effet | Raccourci |
+| Control | Action | Shortcut |
 |---|---|---|
-| Démarrer / Raccrocher | Ouvre ou ferme la session vocale (micro, partage et canal libérés) | |
-| Couper le micro | Coupe l'envoi audio sans fermer la session | `M` |
-| Partager | Choisir l'onglet, la fenêtre ou l'écran (Chrome) | |
-| Analyser | Envoie l'image visible à cet instant | `A` |
-| Zoom (badge Partage actif) | Analyse le centre de la fenêtre en plus grand | |
-| Interrompre | Coupe la réponse ; parler l'interrompt aussi | `Espace` |
-| Historique | Journal, sources citées et saisie texte | `H` |
-| Écouter | Aperçu de la voix choisie, avant de démarrer | |
-| Réunion | Réponses privées en texte ; « Audio privé » au casque | |
-| Plein écran | | `F` |
+| Start / Hang up | Start or close the voice session and release media tracks | |
+| Mute microphone | Stop sending audio without ending the session | `M` |
+| Share | Select a browser tab, window, or screen | |
+| Analyze | Send the currently visible frame for analysis | `A` |
+| Interrupt | Stop the current response; speaking also interrupts it | `Space` |
+| History | Open conversation history, citations, and text input | `H` |
+| Preview voice | Preview the selected voice before starting | |
+| Meeting mode | Keep replies private as text; optional headphone audio | |
+| Full screen | Toggle full-screen mode | `F` |
 
-Pendant qu'il parle, la réponse de Mimir s'écrit en grand caractère par caractère ;
-l'historique complet reste disponible via **Historique**. On peut aussi demander à
-voix haute « regarde mon écran » ou « cherche une source récente sur… ».
+Choose Cedar or Marin before starting. Mimir uses the selected Realtime voice at
+normal speed (`MIMIR_VOICE_SPEED=1.0`) without voice filters or pitch effects.
+Ask Mimir to search for recent information or analyze the shared screen, or use
+the controls directly. Screen capture happens only after an explicit request or
+when you select **Analyze**.
 
-### Voix naturelle
-
-Choisis Cedar ou Marin dans le menu avant **Démarrer**. Mimir transmet la voix
-Realtime directement, à vitesse normale (`MIMIR_VOICE_SPEED=1.0`) : aucun filtre,
-accélération ni effet de timbre n'est ajouté. La variable `MIMIR_VOICE_SPEED`
-peut être laissée à `1.0` dans `.env`.
-
-Le bouton **▶ Écouter** joue un bref aperçu de la voix sélectionnée avant la
-session. L'aperçu utilise le même modèle vocal ; sa phrase peut différer des
-réponses de la conversation.
-
-## Dépannage
+## Development
 
 ```bash
-curl http://127.0.0.1:8765/api/health   # "real_available": true attendu
-tail -60 .mimir/server.log
+make backend     # API with reload at http://127.0.0.1:8765
+make frontend    # Vite at http://127.0.0.1:5173 (use a second terminal)
+make check       # backend and frontend tests, then production build
+make clean       # remove generated files and local dependencies
 ```
 
-- **Démarrage indisponible** : vérifier `OPENAI_API_KEY` dans `.env`, arrêter le serveur (`Ctrl+C`) puis relancer `make run`.
-- **Micro refusé** : Chrome → réglages du site → Micro ; macOS → Réglages Système → Confidentialité et sécurité → Microphone → Chrome. La saisie texte reste disponible.
-- **Partage impossible ou capture noire** : vérifier les permissions de partage d'écran de votre système et du navigateur, puis réessayer.
+On macOS, optional convenience scripts are available in `scripts/` to install
+shell shortcuts and start Mimir in Chrome. The portable `make` commands above
+are the recommended setup for macOS and Linux.
 
-Guide détaillé : [docs/README.md](docs/README.md) · Recette : [docs/VALIDATION.md](docs/VALIDATION.md) ·
-Configuration : [config.md](config.md) · Contribution : [CONTRIBUTING.md](CONTRIBUTING.md)
+## Project structure
 
-## Communauté et licence
+| Path | Purpose |
+|---|---|
+| `backend/app/main.py` | FastAPI application, local API routes, CORS policy, rate limit, and static frontend hosting |
+| `backend/app/config.py` | Environment and `.env` configuration, including the local host and model settings |
+| `backend/app/models.py` | Request and response schemas shared by the backend API |
+| `backend/app/openai_client.py` | OpenAI API adapter for Realtime sessions, search, and voice previews |
+| `backend/tests/` | Backend API tests using mocked services |
+| `frontend/src/app/` | Main React application, status headline, and animated Mimir avatar |
+| `frontend/src/features/` | Browser features such as screen capture and conversation history |
+| `frontend/src/integrations/` | Backend API client, WebRTC voice session, and audio-level meter |
+| `frontend/src/styles.css` | Scene design, responsive layout, and state-driven animations |
+| `frontend/src/**/*.test.ts(x)` | Frontend and Realtime integration tests |
+| `scripts/` | Portable server launcher and optional macOS convenience commands |
+| `Makefile` | Setup, development, run, test, build, and cleanup commands |
+| `.env.example` | Safe template for local configuration; copy it to `.env` |
+| `docs/` | Installation notes and manual/automated validation guide |
 
-Les contributions sont les bienvenues. Consultez [CONTRIBUTING.md](CONTRIBUTING.md)
-avant d'ouvrir une issue ou une pull request. Mimir est distribué sous licence MIT ;
-voir [LICENSE](LICENSE).
+## Configuration and troubleshooting
+
+See [config.md](config.md) for environment variables, permissions, Meet setup,
+and troubleshooting. [docs/README.md](docs/README.md) has the installation and
+privacy guide; [docs/VALIDATION.md](docs/VALIDATION.md) describes automated and
+manual checks.
+
+Health check:
+
+```bash
+curl http://127.0.0.1:8765/api/health
+```
+
+## Contributing and license
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before
+opening an issue or pull request. Security reports are described in
+[SECURITY.md](SECURITY.md). Mimir is licensed under the MIT License; see
+[LICENSE](LICENSE).

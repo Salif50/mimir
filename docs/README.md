@@ -1,73 +1,76 @@
-# Installer et utiliser Mimir sur macOS et Linux
+# Install and run Mimir
 
-## Prérequis
+This guide describes local installation on macOS and Linux. Windows users can
+run Mimir through WSL2.
 
-- macOS ou Linux, Chrome ou Chromium récent ;
-- Node.js 20.19 ou plus récent et npm ;
-- Python 3.11 ou plus récent ;
-- une clé OpenAI ayant accès à Realtime et Responses (obligatoire).
+## Requirements
 
-## Installation vérifiable
+- macOS or Linux
+- Recent Google Chrome or Chromium
+- Node.js 20.19+ and npm
+- Python 3.11+
+- An OpenAI API key with access to Realtime and Responses
 
-Depuis la racine du dépôt :
+## Install
+
+From a terminal:
 
 ```bash
+git clone https://github.com/Salif50/mimir.git
+cd mimir
 make setup
 cp .env.example .env
 ```
 
-Renseigner `OPENAI_API_KEY` dans `.env` (jamais dans le frontend). Sans clé, le
-serveur démarre mais l'interface affiche « Clé manquante » et le bouton Démarrer
-reste désactivé : il n'y a plus de mode démo. Les modèles (`MIMIR_REALTIME_MODEL`,
-`MIMIR_SEARCH_MODEL`, `MIMIR_TRANSCRIBE_MODEL`) et la voix (`MIMIR_VOICE` : cedar ou marin) se règlent dans ce même fichier ; les valeurs par défaut
-ont été vérifiées contre l'API le 23 novembre 2026.
+Set `OPENAI_API_KEY` in `.env`. Keep the key out of frontend code and never
+commit `.env`. The server can serve the interface without a key, but AI features
+will remain unavailable.
 
-## Lancer et arrêter
+## Run
 
 ```bash
 make run
 ```
 
-Le serveur sert le build sur `127.0.0.1:8765`. Ouvrez cette adresse dans le
-navigateur. Il reste au premier plan ; arrêtez-le avec `Ctrl+C`. Pour changer de
-port :
+Open <http://127.0.0.1:8765>. The server stays in the foreground; stop it with
+`Ctrl+C`. To change the port:
 
 ```bash
 MIMIR_PORT=8877 make run
 ```
 
-En développement, utiliser deux terminaux :
+For development, use two terminals:
 
 ```bash
 make backend
 make frontend
 ```
 
-## Permissions et confidentialité
+The backend is available at `http://127.0.0.1:8765`; Vite is at
+`http://127.0.0.1:5173`.
 
-Au premier clic sur **Démarrer**, le navigateur demande le micro. Au clic sur
-**Partager**, macOS peut demander l'autorisation d'enregistrement d'écran dans
-Réglages Système ; Linux peut demander une autorisation via le portail système.
-Le navigateur présente ensuite son sélecteur d'onglet, de fenêtre ou d'écran. Mimir ne capture qu'au clic
-sur **Analyser** ou après une demande vocale explicite `capture_screen`.
+## Permissions and privacy
 
-Pour Google Meet, épingler/agrandir la présentation reçue, partager l'onglet Meet
-depuis Mimir et choisir **Réunion**. Les réponses restent textuelles par défaut.
-**Audio privé** réactive volontairement la sortie ; utiliser un casque pour ne pas
-la diffuser dans la réunion.
+The browser asks for microphone access when you click **Start**. Screen sharing
+uses the browser's tab/window/screen picker. macOS may require screen recording
+permission in System Settings. Linux may require permission through the desktop
+environment's screen sharing portal.
 
-En mode réel, les extraits audio de session, questions, recherches et captures
-explicitement demandées sont traités par OpenAI. Rien n'est écrit localement et
-les journaux ne contiennent ni média, ni jeton, ni texte de réunion.
+Mimir captures a frame only when you click **Analyze** or explicitly ask it to
+inspect the screen. In Meeting mode, replies are text-only by default. Use
+**Private audio** with headphones to hear a reply.
 
-## Tests et build
+During a real session, audio, questions, searches, and requested screen frames
+are processed by OpenAI. Mimir does not persist conversation media locally.
+Keep your API key in the local backend `.env` file and do not share it.
+
+## Tests and build
 
 ```bash
 make test
 make build
-# ou tout vérifier
+# or run both tests and build
 make check
 ```
 
-La recette matérielle détaillée est dans [VALIDATION.md](VALIDATION.md).
-
+See [VALIDATION.md](VALIDATION.md) for automated and manual verification steps.

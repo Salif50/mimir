@@ -1,18 +1,17 @@
-# Configuration à faire de votre côté
+# Configuration guide
 
-Ce fichier regroupe les réglages nécessaires pour utiliser Mimir en local sur
-macOS ou Linux. Ne partagez jamais votre clé OpenAI et ne la commitez pas.
+This guide covers local setup on macOS and Linux. Never share or commit your
+OpenAI API key.
 
-## 1. Installer les prérequis
+## Requirements
 
-Vérifiez que votre ordinateur possède :
+- macOS or Linux (Windows through WSL2)
+- Recent Google Chrome or Chromium
+- Node.js 20.19+ and npm
+- Python 3.11+
+- An OpenAI API key with access to Realtime and Responses
 
-- Google Chrome ou Chromium récent ;
-- Node.js 20.19 ou plus récent ;
-- npm ;
-- Python 3.11 ou plus récent.
-
-Vérification :
+Check your installed versions:
 
 ```bash
 node --version
@@ -20,151 +19,99 @@ npm --version
 python3 --version
 ```
 
-## 2. Installer Mimir
-
-Clonez le dépôt, placez-vous à sa racine puis exécutez :
+## Install
 
 ```bash
 git clone https://github.com/Salif50/mimir.git
 cd mimir
 make setup
-```
-
-## 3. Créer la configuration locale
-
-Créez votre fichier `.env` à partir de l'exemple :
-
-```bash
 cp .env.example .env
 ```
 
-Le fichier `.env` est ignoré par Git. Il ne doit jamais être envoyé, publié ou
-copié dans un message.
+`.env` is ignored by Git. Do not upload it, send it in a message, or add it to a
+pull request.
 
-La clé est obligatoire : sans elle, Mimir affiche « Clé manquante » et ne
-démarre pas de session (le mode démo a été retiré).
+## Configure OpenAI access
 
-### Utilisation réelle avec OpenAI
-
-1. Connectez-vous à votre compte OpenAI Platform.
-2. Créez ou récupérez une clé API pour votre projet OpenAI.
-3. Vérifiez que la facturation et les limites d'utilisation du projet permettent
-   l'accès aux API Realtime et Responses.
-4. Ouvrez `.env` localement et renseignez la clé après le signe `=` :
+1. Sign in to the OpenAI Platform.
+2. Create or retrieve an API key for your project.
+3. Check that the project has billing enabled and access to the required Realtime
+   and Responses APIs.
+4. Add the key to `.env`:
 
 ```dotenv
-OPENAI_API_KEY=votre_cle_ici
+OPENAI_API_KEY=your_api_key_here
 MIMIR_REALTIME_MODEL=gpt-realtime-2.1
 MIMIR_SEARCH_MODEL=gpt-6.2-astra
 MIMIR_TRANSCRIBE_MODEL=gpt-4o-transcribe
+MIMIR_TTS_MODEL=gpt-4o-mini-tts
 MIMIR_VOICE=cedar
+MIMIR_VOICE_SPEED=1.0
 MIMIR_HOST=127.0.0.1
 MIMIR_PORT=8765
 MIMIR_ALLOWED_ORIGINS=http://127.0.0.1:8765,http://localhost:5173
 ```
 
-Ne mettez pas de guillemets autour de la clé. Ne placez jamais cette clé dans le
-code frontend. Si une clé a été exposée, révoquez-la immédiatement depuis OpenAI
-Platform et créez-en une nouvelle.
+Do not quote the key or put it in frontend code. If it is exposed, revoke it in
+the OpenAI Platform and create a replacement. Without a key, the interface
+loads, but AI sessions cannot start.
 
-## 4. Lancer Mimir
+## Start and stop
 
 ```bash
 make run
 ```
 
-Le serveur démarre uniquement sur votre machine à l'adresse :
-
-<http://127.0.0.1:8765>
-
-Ouvrez cette adresse dans Chrome ou Chromium. Pour arrêter le serveur, faites
-`Ctrl+C` dans le terminal.
-
-Si le port 8765 est déjà utilisé, choisissez-en un autre :
+Open <http://127.0.0.1:8765> in Chrome or Chromium. Stop the server with
+`Ctrl+C`. To use another port:
 
 ```bash
 MIMIR_PORT=8877 make run
 ```
 
-Dans ce cas, ouvrez <http://127.0.0.1:8877>.
+Then open <http://127.0.0.1:8877>.
 
-## 5. Autoriser le micro
+## Microphone permissions
 
-1. Dans Mimir, cliquez sur **Démarrer**.
-2. Lorsque Chrome demande l'accès au micro, cliquez sur **Autoriser**.
-3. Si vous avez refusé par erreur, ouvrez les réglages du site dans Chrome,
-   autorisez le micro puis rechargez la page.
-4. Si macOS bloque encore le micro, ouvrez **Réglages Système → Confidentialité
-   et sécurité → Microphone**, puis autorisez Chrome. Sur Linux, vérifiez les
-   permissions microphone de votre environnement de bureau.
+1. Click **Start** in Mimir.
+2. Allow microphone access when the browser prompts you.
+3. If you previously blocked access, change the site's microphone permission in
+   Chrome/Chromium settings and reload the page.
+4. On macOS, also check **System Settings → Privacy & Security → Microphone**.
+   On Linux, check the microphone permissions in your desktop environment.
 
-## 6. Autoriser le partage d'écran
+## Screen sharing
 
-1. Dans Mimir, cliquez sur **Partager** et choisissez l'onglet, la fenêtre ou
-   l'écran à analyser.
-2. Sur macOS, si demandé, ouvrez **Réglages Système → Confidentialité et
-   sécurité → Enregistrement de l'écran et de l'audio du système**, autorisez
-   Chrome, puis relancez-le si nécessaire.
-3. Sur Linux, accordez l'autorisation demandée par le navigateur et votre
-   environnement de bureau (PipeWire/portail de partage d'écran).
+1. Click **Share** and select a browser tab, window, or screen.
+2. On macOS, grant Chrome screen recording permission under **System Settings →
+   Privacy & Security → Screen & System Audio Recording**, then restart Chrome if
+   requested.
+3. On Linux, grant the browser access through your desktop environment's screen
+   sharing portal (for example, PipeWire).
 
-Mimir n'envoie pas continuellement la vidéo. Une image est extraite uniquement
-au clic sur **Analyser** ou après une demande vocale explicite de regarder l'écran.
+Mimir does not continuously stream video to the AI service. It captures a frame
+when you click **Analyze** or explicitly ask Mimir to inspect the screen.
 
-## 7. Utiliser Mimir dans Google Meet
+## Google Meet
 
-1. Ouvrez Google Meet dans Chrome.
-2. Demandez à un second compte ou à un collègue de partager une présentation.
-3. Épinglez ou agrandissez la présentation reçue afin qu'elle soit lisible.
-4. Dans Mimir, sélectionnez le mode **Réunion**.
-5. Cliquez sur **Partager** et choisissez l'onglet Google Meet.
-6. Cliquez sur **Analyser**, ou demandez vocalement à Mimir de commenter la slide.
-7. Vérifiez que la réponse reste textuelle et privée par défaut.
-8. Pour tester le son, branchez un casque puis cliquez sur **Audio privé**.
+1. Open Google Meet in Chrome or Chromium.
+2. Pin or enlarge the presentation you want Mimir to inspect.
+3. In Mimir, choose **Meeting** mode and share the Meet tab.
+4. Click **Analyze** or explicitly ask Mimir to comment on the visible slide.
+5. Replies are text-only by default. Use **Private audio** with headphones if
+   you want to hear a reply.
 
-La voix peut être changée avant de cliquer sur Démarrer (menu en haut à droite) ;
+Mimir does not join the meeting or listen to other participants' audio. It only
+analyzes pixels visible in the shared tab when you request an analysis.
 
-Mimir n'est pas un participant Meet et n'écoute pas l'audio des autres personnes.
-Il analyse uniquement les pixels actuellement visibles dans l'onglet partagé.
+## Troubleshooting
 
-## 8. Vérifications réelles à effectuer
-
-Avec une clé OpenAI et Chrome, vérifiez les points suivants :
-
-- poser cinq questions vocales en français ;
-- noter, pour chaque question, le délai entre la fin de votre phrase et le début
-  de la réponse, puis calculer la médiane et le maximum ;
-- parler pendant une réponse et vérifier que Mimir s'interrompt ;
-- couper puis réactiver le micro sans terminer la session ;
-- demander une information récente et ouvrir les liens cités ;
-- partager deux slides différentes et vérifier que chaque analyse correspond à
-  la slide actuellement visible ;
-- arrêter le partage depuis Chrome et vérifier que le badge disparaît ;
-- terminer la session et vérifier que Chrome n'indique plus l'utilisation du
-  micro ou du partage ;
-- dans Meet, vérifier l'absence d'audio par défaut, puis tester volontairement
-  **Audio privé** avec un casque ;
-- comparer Cedar et Marin avec ▶ Écouter (avant Démarrer), et fixer la préférée dans `MIMIR_VOICE`.
-
-## 9. En cas de problème
-
-Consultez les journaux locaux :
-
-```bash
-tail -60 .mimir/server.log
-```
-
-Vérifiez le serveur :
+Check the local health endpoint:
 
 ```bash
 curl http://127.0.0.1:8765/api/health
 ```
 
-Résultat attendu sans clé :
-
-```json
-{"status":"ok","real_available":false,"voice":"cedar"}
-```
-
-Avec une clé chargée correctement, `real_available` doit être `true`. Après toute modification de `.env`, arrêtez puis relancez Mimir.
-
+Without a key, the response should include `"real_available":false`. With a key
+loaded, it should include `"real_available":true`. After editing `.env`, stop
+and restart Mimir.
