@@ -1,0 +1,22 @@
+[project]
+name = "mimir-local"
+version = "1.0.0"
+description = "Copilote vocal français local"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi==0.165.0",
+  "httpx==0.28.1",
+  "pydantic-settings==2.16.3",
+  "uvicorn[standard]==0.54.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.2.0"]
+
+[tool.setuptools.packages.find]
+include = ["backend*"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+addopts = "-q"
+

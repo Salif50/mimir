@@ -1,0 +1,52 @@
+#!/bin/zsh
+# Commande Mimir : mimir start | stop | restart | status | logs | open
+set -euo pipefail
+SCRIPT_DIR="${0:A:h}"          # :A résout les liens symboliques (~/.local/bin/mimir → projet)
+PROJECT_DIR="${SCRIPT_DIR:h}"
+PORT="${MIMIR_PORT:-8765}"
+URL="http://127.0.0.1:$PORT"
+PID_FILE="$PROJECT_DIR/.mimir/server.pid"
+cd "$PROJECT_DIR"
+
+# Appelé via mimir-start / mimir-stop : l'action vient du nom de la commande.
+case "${0:t}" in
+  mimir-start) set -- start "$@" ;;
+  mimir-stop) set -- stop "$@" ;;
+esac
+
+rebuild_if_needed() {
+  local dist="frontend/dist/index.html"
+  if [[ ! -f "$dist" ]] || [[ -n "$(find frontend/src frontend/index.html micro.png -newer "$dist" -print -quit 2>/dev/null)" ]]; then
+    print "Interface modifiée : reconstruction…"
+    npm --prefix frontend run build --silent >/dev/null
+  fi
+}
+
+running() { [[ -f "$PID_FILE" ]] && kill -0 "$(<"$PID_FILE")" 2>/dev/null; }
+
+case "${1:-}" in
+  start)
+    running || rebuild_if_needed
+    exec "$SCRIPT_DIR/start_mimir.command" ;;
+  stop)
+    exec "$SCRIPT_DIR/stop_mimir.command" ;;
+  restart)
+    "$SCRIPT_DIR/stop_mimir.command"
+    rebuild_if_needed
+    exec "$SCRIPT_DIR/start_mimir.command" ;;
+  status)
+    if running; then
+      print "Mimir tourne (PID $(<"$PID_FILE")) sur $URL"
+      curl -fsS "$URL/api/health" 2>/dev/null && print || print "…mais le serveur ne répond pas."
+    else
+      print "Mimir est arrêté."
+    fi ;;
+  logs)
+    exec tail -n 60 -f "$PROJECT_DIR/.mimir/server.log" ;;
+  open)
+    open -a "Google Chrome" "$URL" 2>/dev/null || open "$URL" ;;
+  *)
+    print "Usage : mimir start | stop | restart | status | logs | open"
+    print "Raccourcis : mimir-start, mimir-stop"
+    exit 1 ;;
+esac

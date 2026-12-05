@@ -1,0 +1,23 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.egg-info/
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+.mimir/
+
+# Notes de travail privées et spécifications internes
+.ia/
+conversation.md
+
+# Ancienne image de travail non utilisée par l'application
+micro.png
+
